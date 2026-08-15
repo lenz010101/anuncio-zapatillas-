@@ -1,0 +1,10 @@
+node_modules/
+.hyperframes/
+render/
+out/
+*.mp4
+*.webm
+*.png
+*.jpg
+.DS_Store
+!assets/video.mp4

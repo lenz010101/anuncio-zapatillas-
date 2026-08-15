@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1080, height=1920">
+    <title>El asfalto no perdona — Motion Graphics</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0e1522;
+      }
+      body {
+        font-family: "Archivo Black", sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0e1522;
+      }
+      #root::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(120% 90% at 50% 40%, rgba(14, 21, 34, 0) 55%, rgba(14, 21, 34, 0.55) 100%);
+      }
+
+      /* ---------- media ---------- */
+      video,
+      audio {
+        position: absolute;
+        inset: 0;
+      }
+      video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      /* ---------- clips (direct children of root) ---------- */
+      .clip {
+        position: absolute;
+      }
+      #intro-bg,
+      #intro-grid,
+      #intro-inner,
+      #outro-bg,
+      #outro-grid {
+        inset: 0;
+      }
+
+      /* ---------- typography ---------- */
+      .display {
+        font-family: "Archivo Black", sans-serif;
+        font-weight: 400;
+        text-transform: uppercase;
+      }
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+        font-weight: 400;
+        letter-spacing: 0.08em;
+      }
+
+      /* ---------- intro ---------- */
+      #intro-bg {
+        background: linear-gradient(180deg, #0e1522 0%, #111a2e 58%, #16213a 100%);
+      }
+      #intro-grid {
+        position: absolute;
+        inset: 0;
+        opacity: 0.5;
+        background-image:
+          linear-gradient(rgba(6, 204, 255, 0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(6, 204, 255, 0.06) 1px, transparent 1px);
+        background-size: 90px 90px;
+      }
+      .glow {
+        position: absolute;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(6, 204, 255, 0.35) 0%, rgba(6, 204, 255, 0) 70%);
+        filter: blur(2px);
+      }
+      .glow.blue {
+        background: radial-gradient(circle, rgba(45, 130, 251, 0.4) 0%, rgba(45, 130, 251, 0) 70%);
+      }
+      .sneaker-wrap {
+        position: absolute;
+        left: 50%;
+        top: 480px;
+        width: 620px;
+        height: 330px;
+        margin-left: -310px;
+      }
+      #sneaker {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .whoosh {
+        position: absolute;
+        left: 40px;
+        width: 1000px;
+        height: 10px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, rgba(6, 204, 255, 0) 0%, rgba(6, 204, 255, 0.85) 50%, rgba(6, 204, 255, 0) 100%);
+      }
+      .whoosh.yellow {
+        background: linear-gradient(90deg, rgba(255, 214, 10, 0) 0%, rgba(255, 214, 10, 0.85) 50%, rgba(255, 214, 10, 0) 100%);
+      }
+      .ring {
+        position: absolute;
+        left: 50%;
+        top: 645px;
+        width: 120px;
+        height: 120px;
+        margin-left: -60px;
+        margin-top: -60px;
+        border-radius: 50%;
+        border: 5px solid #06ccff;
+        opacity: 0;
+      }
+      .ring.yellow {
+        border-color: #ffd60a;
+      }
+      .intro-title {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        color: #c6d6fb;
+      }
+      #line-asfalto {
+        top: 900px;
+        font-size: 132px;
+        line-height: 1.02;
+        letter-spacing: -0.02em;
+      }
+      #line-perdona {
+        top: 1040px;
+        font-size: 132px;
+        line-height: 1.02;
+        letter-spacing: -0.02em;
+        color: #ffd60a;
+      }
+      .word {
+        display: inline-block;
+      }
+      .kicker {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        font-size: 30px;
+        letter-spacing: 0.42em;
+        color: rgba(198, 214, 251, 0.55);
+      }
+      #intro-kicker {
+        top: 826px;
+      }
+      #intro-kicker2 {
+        top: 1220px;
+        color: rgba(198, 214, 251, 0.4);
+      }
+
+      /* ---------- body hits ---------- */
+      .hud {
+        position: absolute;
+        font-size: 34px;
+        color: #c6d6fb;
+        letter-spacing: 0.14em;
+        padding: 14px 22px;
+        border-radius: 12px;
+        background: rgba(14, 21, 34, 0.55);
+        backdrop-filter: blur(4px);
+      }
+      #hud-l {
+        top: 128px;
+        left: 56px;
+      }
+      #hud-r {
+        top: 128px;
+        right: 56px;
+        color: #06ccff;
+        background: rgba(14, 21, 34, 0.75);
+      }
+      .hit {
+        position: absolute;
+        inset: 0;
+      }
+      .hit .scrim {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 980px;
+        height: 300px;
+        transform: translate(-50%, -50%);
+        background: linear-gradient(180deg, rgba(14, 21, 34, 0) 0%, rgba(14, 21, 34, 0.9) 50%, rgba(14, 21, 34, 0) 100%);
+        border-radius: 24px;
+      }
+      .hit .inner {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        text-align: center;
+      }
+      .hit h2 {
+        position: relative;
+        display: inline-block;
+        color: #c6d6fb;
+        font-weight: 400;
+        text-transform: uppercase;
+        text-shadow: 0 6px 40px rgba(14, 21, 34, 0.9), 0 0 8px rgba(14, 21, 34, 0.6);
+      }
+      #h-pero .inner {
+        top: 780px;
+      }
+      #h-pero h2 {
+        font-size: 150px;
+        letter-spacing: -0.02em;
+      }
+      #h-pero .accent {
+        color: #ffd60a;
+      }
+      #h-tampoco .inner {
+        top: 780px;
+      }
+      #h-tampoco h2 {
+        font-size: 170px;
+        letter-spacing: -0.02em;
+        color: #ffd60a;
+      }
+      #h-detenes .inner {
+        top: 700px;
+      }
+      #h-detenes h2 {
+        font-size: 178px;
+        line-height: 1.0;
+        letter-spacing: -0.02em;
+      }
+      #h-detenes h2 {
+        position: relative;
+        z-index: 1;
+      }
+      #h-detenes h2::before {
+        content: "";
+        position: absolute;
+        inset: -36px -28px;
+        z-index: -1;
+        background: rgba(14, 21, 34, 0.82);
+        border-radius: 20px;
+      }
+      #h-detenes .accent {
+        color: #ffd60a;
+      }
+      #h-detenes .dot {
+        color: #06ccff;
+      }
+      #h-line2 .inner {
+        top: 880px;
+      }
+      #h-line2 h2 {
+        font-size: 104px;
+        line-height: 1.12;
+        letter-spacing: -0.01em;
+      }
+      #h-line2 .k1 {
+        color: #c6d6fb;
+      }
+      #h-line2 .k2 {
+        color: #ffd60a;
+      }
+      #h-line2 .block {
+        display: block;
+      }
+      #h-final .inner {
+        top: 700px;
+      }
+      #h-final h2 {
+        font-size: 188px;
+        line-height: 1.0;
+        letter-spacing: -0.02em;
+      }
+      #h-final .accent {
+        color: #ffd60a;
+      }
+      #h-final .dot {
+        color: #06ccff;
+      }
+      .flash {
+        position: absolute;
+        inset: 0;
+        background: #c6d6fb;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .flash.cyan {
+        background: #06ccff;
+      }
+      .flash.yellow {
+        background: #ffd60a;
+      }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-23yp" id="root" data-composition-id="main" data-start="0" data-duration="24.5" data-width="1080" data-height="1920" data-fps="30">
+      <!-- base footage -->
+      <video data-hf-id="hf-2deb" id="bg-video" src="assets/video.mp4" data-start="0" data-duration="24.5" data-track-index="0" muted playsinline></video>
+      <audio data-hf-id="hf-iir6" id="bg-audio" src="assets/video.mp4" data-start="0" data-duration="24.5" data-track-index="9" data-volume="1"></audio>
+
+      <!-- ==================== INTRO (0–3.4s) ==================== -->
+      <section data-hf-id="hf-rdya" id="intro-bg" class="clip" data-start="0" data-duration="3.4" data-track-index="1"></section>
+      <div data-hf-id="hf-1cyc" id="intro-grid" class="clip" data-start="0" data-duration="3.4" data-track-index="2"></div>
+
+      <div data-hf-id="hf-xin" id="intro-inner" class="clip" data-start="0" data-duration="3.4" data-track-index="3">
+        <div data-hf-id="hf-g1" class="glow" id="g-1" style="left: 50%; top: 480px; width: 760px; height: 760px; margin-left: -380px; margin-top: -380px;"></div>
+        <div data-hf-id="hf-g2" class="glow blue" id="g-2" style="left: 50%; top: 1040px; width: 980px; height: 420px; margin-left: -490px; margin-top: -210px;"></div>
+
+        <div data-hf-id="hf-w1" class="whoosh" id="wsh-1" style="top: 462px;"></div>
+        <div data-hf-id="hf-w2" class="whoosh yellow" id="wsh-2" style="top: 545px;"></div>
+        <div data-hf-id="hf-w3" class="whoosh" id="wsh-3" style="top: 628px;"></div>
+
+        <div data-hf-id="hf-sw" class="sneaker-wrap" id="sneaker-wrap">
+          <svg data-hf-id="hf-sv" id="sneaker" viewBox="0 0 620 330" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path data-hf-id="hf-38cf" d="M54 248 C 88 272 210 286 350 286 C 478 286 550 272 566 248 L566 232 C 546 250 478 264 350 264 C 210 264 92 250 54 232 Z" fill="#06ccff" />
+            <path data-hf-id="hf-0wwt" d="M60 232 C 92 246 210 262 350 262 C 476 262 542 250 558 232 L556 222 C 538 240 474 252 350 252 C 210 252 96 240 64 224 Z" fill="#06ccff" />
+            <path data-hf-id="hf-56a5" d="M500 116 C 524 126 548 152 550 194 C 551 214 542 228 524 236 L118 242 C 76 243 54 226 50 198 C 46 170 58 148 82 138 C 122 120 250 104 362 106 C 436 108 474 112 500 116 Z" fill="#0a0d12" />
+            <path data-hf-id="hf-ewxe" d="M82 138 C 60 146 48 168 50 198 C 52 220 64 236 80 242 L118 242 C 132 196 120 156 82 138 Z" fill="#0a0d12" />
+            <path data-hf-id="hf-f42k" d="M500 116 C 524 126 548 152 550 194 C 551 208 546 222 536 230 L520 236 C 530 210 524 170 500 116 Z" fill="#0a0d12" />
+            <path data-hf-id="hf-8iay" d="M470 150 C 380 146 260 156 150 200 C 240 170 350 158 458 164 C 476 165 488 172 492 182 C 480 164 476 158 470 150 Z" fill="#ffffff" />
+            <path data-hf-id="hf-mhh3" d="M300 108 C 230 106 150 116 112 130 C 148 118 220 112 300 114 C 360 115 400 108 428 100 C 396 100 356 104 300 108 Z" fill="#0a0d12" />
+            <path data-hf-id="hf-g834" d="M516 92 C 526 96 536 104 540 116 L524 118 C 521 108 514 100 506 96 Z" fill="#06ccff" />
+            <path data-hf-id="hf-xucd" d="M210 118 L224 108 M252 116 L266 106 M294 114 L308 104" stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none" />
+          </svg>
+        </div>
+
+        <div data-hf-id="hf-r1" class="ring" id="ring-1"></div>
+        <div data-hf-id="hf-r2" class="ring yellow" id="ring-2" style="top: 705px;"></div>
+
+        <div data-hf-id="hf-ik" class="kicker mono" id="intro-kicker">CALLE · PULSO · VELOCIDAD</div>
+        <h1 data-hf-id="hf-la" class="intro-title display" id="line-asfalto" data-layout-allow-overlap=""><span data-hf-id="hf-lw1" class="word">EL</span> <span data-hf-id="hf-lw2" class="word">ASFALTO</span></h1>
+        <h1 data-hf-id="hf-lp" class="intro-title display" id="line-perdona" data-layout-allow-overlap=""><span data-hf-id="hf-pw1" class="word">NO</span> <span data-hf-id="hf-pw2" class="word">PERDONA</span></h1>
+        <div data-hf-id="hf-ik2" class="kicker mono" id="intro-kicker2">LA CIUDAD NO ESPERA</div>
+      </div>
+
+      <!-- ==================== BODY HITS (3.4–20s) ==================== -->
+      
+      
+
+      <section data-hf-id="hf-f82e" class="hit clip" id="h-pero" data-start="3.6" data-duration="3.0" data-track-index="6">
+        <div data-hf-id="hf-261e" class="scrim"></div>
+        <div data-hf-id="hf-lm34" class="inner">
+          <h2 data-hf-id="hf-pu2b">PERO <span data-hf-id="hf-piah" class="accent">TÚ</span></h2>
+        </div>
+        <div data-hf-id="hf-p94l" class="whoosh" id="wsh-pero" style="top: 860px;"></div>
+      </section>
+
+      <section data-hf-id="hf-2yoc" class="hit clip" id="h-tampoco" data-start="6.6" data-duration="3.0" data-track-index="6">
+        <div data-hf-id="hf-9weu" class="scrim"></div>
+        <div data-hf-id="hf-bug8" class="inner">
+          <h2 data-hf-id="hf-e10o">TAMPOCO</h2>
+        </div>
+        <div data-hf-id="hf-9eed" class="whoosh" id="wsh-tampoco" style="top: 870px;"></div>
+      </section>
+
+      <section data-hf-id="hf-dtn" class="hit clip" id="h-detenes" data-start="9.6" data-duration="3.0" data-track-index="6">
+        <div data-hf-id="hf-dtn1" class="scrim"></div>
+        <div data-hf-id="hf-dtn2" class="inner">
+          <h2 data-hf-id="hf-dtn3">TE <span data-hf-id="hf-dtnA" class="accent">DETIENES</span><span data-hf-id="hf-dtn4" class="dot">.</span></h2>
+        </div>
+        <div data-hf-id="hf-dtn5" class="whoosh" id="wsh-detenes" style="top: 850px;"></div>
+      </section>
+
+      <section data-hf-id="hf-kzch" class="hit clip" id="h-line2" data-start="15.8" data-duration="3.2" data-track-index="6" data-layout-allow-overlap="">
+        <div data-hf-id="hf-ap0w" class="scrim"></div>
+        <div data-hf-id="hf-b1u6" class="inner">
+          <h2 data-hf-id="hf-2l5r"><span data-hf-id="hf-2hdh" class="k1">PERO TÚ</span> <span data-hf-id="hf-k8jj" class="k2">TAMPOCO</span><span data-hf-id="hf-yeas" class="k2 block">TE DETIENES</span></h2>
+        </div>
+      </section>
+
+      <section data-hf-id="hf-hfn" class="hit clip" id="h-final" data-start="18.6" data-duration="1.6" data-track-index="7" data-layout-allow-overlap="">
+        <div data-hf-id="hf-hfn1" class="scrim"></div>
+        <div data-hf-id="hf-hfn2" class="inner">
+          <h2 data-hf-id="hf-hfn3">NO TE <span data-hf-id="hf-hfnA" class="accent">DETIENES</span><span data-hf-id="hf-hfn4" class="dot">.</span></h2>
+        </div>
+        <div data-hf-id="hf-hfn5" class="whoosh" id="wsh-final" style="top: 850px;"></div>
+      </section>
+
+      <div data-hf-id="hf-0tqn" class="flash clip" id="flash-1" data-start="9.6" data-duration="0.2" data-track-index="8"></div>
+      <div data-hf-id="hf-uotm" class="flash cyan clip" id="flash-2" data-start="18.6" data-duration="0.2" data-track-index="8"></div>
+      <div data-hf-id="hf-sxo1" class="flash yellow clip" id="flash-3" data-start="18.8" data-duration="0.18" data-track-index="8"></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      gsap.set("#sneaker", { z: -125, transformPerspective: 1920, rotationX: 10, rotationY: -15 });
+      const tl = gsap.timeline({ paused: true });
+
+      // ---------- INTRO ----------
+      tl.fromTo("#intro-bg", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0);
+      tl.fromTo("#intro-grid", { opacity: 0 }, { opacity: 0.5, duration: 0.7, ease: "power2.out" }, 0.1);
+      tl.fromTo("#g-1", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.8, ease: "power2.out" }, 0.1);
+      tl.fromTo("#g-2", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 0.6, duration: 0.9, ease: "power2.out" }, 0.2);
+
+      tl.fromTo("#wsh-1", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.5, ease: "power4.out" }, 0.15);
+      tl.to("#wsh-1", { opacity: 0, duration: 0.4 }, 0.7);
+      tl.fromTo("#wsh-2", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.5, ease: "power4.out" }, 0.25);
+      tl.to("#wsh-2", { opacity: 0, duration: 0.4 }, 0.8);
+      tl.fromTo("#wsh-3", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.5, ease: "power4.out" }, 0.35);
+      tl.to("#wsh-3", { opacity: 0, duration: 0.4 }, 0.9);
+
+      // sneaker drops in, lands with squash
+      tl.fromTo(
+        "#sneaker-wrap",
+        { y: -640, rotation: -16, opacity: 0 },
+        { y: 0, rotation: 5, opacity: 1, duration: 0.5, ease: "power4.out" },
+        0.25
+      );
+      tl.to("#sneaker-wrap", { rotation: 0, duration: 0.18, ease: "power2.out" }, 0.75);
+      tl.to("#sneaker-wrap", { scaleY: 1.12, scaleX: 0.9, duration: 0.12, ease: "power2.out" }, 0.78);
+      tl.to("#sneaker-wrap", { scaleX: 1, scaleY: 1, duration: 0.2, ease: "power2.out" }, 0.9);
+
+      // impact rings
+      tl.fromTo("#ring-1", { scale: 0.5, opacity: 0.9 }, { scale: 1.9, opacity: 0, duration: 0.55, ease: "expo.out" }, 0.78);
+      tl.fromTo("#ring-2", { scale: 0.5, opacity: 0.7 }, { scale: 1.5, opacity: 0, duration: 0.45, ease: "expo.out" }, 0.9);
+
+      // kicker + words cascade
+      tl.fromTo("#intro-kicker", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 1.0);
+      tl.fromTo("#line-asfalto .word", { opacity: 0, y: 90, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "power4.out", stagger: 0.1 }, 1.15);
+      tl.fromTo("#line-perdona .word", { opacity: 0, y: 90, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "power4.out", stagger: 0.1 }, 1.85);
+      tl.fromTo("#intro-kicker2", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 2.5);
+
+      // camera push + exit mid-motion
+      tl.to("#intro-inner", { scale: 1.12, duration: 0.7, ease: "power2.in" }, 2.5);
+      tl.to("#intro-inner", { x: -280, opacity: 0, duration: 0.45, ease: "power4.in" }, 3.0);
+      tl.set("#intro-inner", { opacity: 0 }, 3.5);
+      tl.to("#intro-bg", { opacity: 0, duration: 0.3 }, 3.1);
+      tl.set("#intro-bg", { opacity: 0 }, 3.4);
+      tl.to("#intro-grid", { opacity: 0, duration: 0.3 }, 3.1);
+      tl.set("#intro-grid", { opacity: 0 }, 3.4);
+
+      // ---------- BODY ----------
+      tl.fromTo("#hud-l", { opacity: 0, y: -26 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 3.5);
+      tl.fromTo("#hud-r", { opacity: 0, y: -26 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 3.5);
+
+      tl.fromTo("#h-pero .inner", { scale: 1.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "power4.out" }, 3.7);
+      tl.fromTo("#wsh-pero", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 0.9, duration: 0.4, ease: "power4.out" }, 3.7);
+      tl.to("#wsh-pero", { opacity: 0, duration: 0.35 }, 4.3);
+
+      tl.fromTo("#h-tampoco .inner", { scale: 1.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "power4.out" }, 6.7);
+      tl.fromTo("#wsh-tampoco", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 0.9, duration: 0.4, ease: "power4.out" }, 6.7);
+      tl.to("#wsh-tampoco", { opacity: 0, duration: 0.35 }, 7.3);
+
+      tl.fromTo("#h-detenes .inner", { scale: 1.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.42, ease: "power4.out" }, 9.7);
+      tl.fromTo("#wsh-detenes", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 0.9, duration: 0.45, ease: "power4.out" }, 9.7);
+      tl.to("#wsh-detenes", { opacity: 0, duration: 0.4 }, 10.4);
+      tl.fromTo("#flash-1", { opacity: 0 }, { opacity: 0.32, duration: 0.06, ease: "none" }, 9.65);
+      tl.to("#flash-1", { opacity: 0, duration: 0.14, ease: "power2.out" }, 9.75);
+      tl.fromTo("#h-detenes .inner", { x: -6 }, { x: 6, duration: 0.06, repeat: 5, yoyo: true, ease: "none" }, 9.72);
+
+      tl.fromTo("#h-line2 .inner", { scale: 1.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "power4.out" }, 15.9);
+
+      tl.fromTo("#h-final .inner", { scale: 1.9, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.44, ease: "power4.out" }, 18.7);
+      tl.fromTo("#wsh-final", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.5, ease: "power4.out" }, 18.7);
+      tl.to("#wsh-final", { opacity: 0, duration: 0.4 }, 19.4);
+      tl.fromTo("#flash-2", { opacity: 0 }, { opacity: 0.3, duration: 0.06, ease: "none" }, 18.65);
+      tl.to("#flash-2", { opacity: 0, duration: 0.12, ease: "power2.out" }, 18.74);
+      tl.fromTo("#flash-3", { opacity: 0 }, { opacity: 0.5, duration: 0.06, ease: "none" }, 18.8);
+      tl.to("#flash-3", { opacity: 0, duration: 0.12, ease: "power2.out" }, 18.9);
+      tl.fromTo("#h-final .inner", { x: -8 }, { x: 8, duration: 0.05, repeat: 6, yoyo: true, ease: "none" }, 18.74);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
